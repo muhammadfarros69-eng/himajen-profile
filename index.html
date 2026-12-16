@@ -311,11 +311,16 @@ body.touch #joy{display:block}
 body.touch #act{display:grid}
 #act:active{transform:translateY(4px);box-shadow:0 2px 0 #14301c}
 #act[disabled]{opacity:.4}
+#horn{position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 16px);bottom:calc(max(30px,env(safe-area-inset-bottom)) + 98px);z-index:19;width:52px;height:52px;border-radius:50%;display:none;place-items:center;background:#fffaf0;color:#14301c;border:3px solid #14301c;box-shadow:0 4px 0 #14301c;cursor:pointer}
+#horn:active{transform:translateY(3px);box-shadow:0 1px 0 #14301c}
+body.touch:has(#intro[hidden]):not(:has(#room.show)) #horn{display:grid}
+@media (max-height:520px){#horn{bottom:calc(max(30px,env(safe-area-inset-bottom)) + 98px);width:46px;height:46px}}
 #act.ready{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 6px 0 #14301c,0 0 0 10px rgb(255 211 90/.35)}}
 </style>
 <div id="joy" aria-hidden="true"><div class="ring"></div><svg class="dots" viewBox="0 0 136 136"></svg><div class="knob"><svg viewBox="0 0 42 30"><path d="M21 26C14 14 6 10 2 4c8 2 15 6 19 14 4-8 11-12 19-14-4 6-12 10-19 22z" fill="#fff" stroke="#14301c" stroke-width="2" stroke-linejoin="round"/></svg></div></div>
 <button id="act" disabled>Masuk</button>
+<button id="horn" type="button" aria-label="Klakson"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l8 5V5l-8 5H3zM18 9l3-2M18 12h4M18 15l3 2"/></svg></button>
 
 <style>
 .ripple{animation:rip 2.6s infinite ease-out;transform-box:fill-box;transform-origin:50% 50%}@keyframes rip{from{transform:scale(.6);opacity:.9}to{transform:scale(1.9);opacity:0}}
@@ -818,6 +823,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if(busy||!menu.hidden||!intro.hidden)return;
   if(cardOpen){return}
   if(MV.includes(k)){keys[k]=1;if(!inside){path=[];goal=null}else robj=null;if(k.startsWith('arrow'))e.preventDefault()}
+  if(k==='h'&&!inside&&!e.repeat){SFX.klakson();return}
   if(k==='e'||k==='enter'&&inside&&!e.target.closest('button')){if(inside){if(rnear)useObj(rnear)}else if(nearG)openGame(nearG.id);else if(near)enter(near)}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const kxy=()=>[(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx,(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jy];
@@ -885,12 +891,12 @@ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;const [ix,iy]=kxy()
     if(path.length>1&&d<42){path.shift()}else if(path.length===1&&d<2&&Math.hypot(vx,vy)<40){hx=tx;hy=ty;path=[];vx*=.3;vy*=.3;if(goal&&!busy){const p=goal;goal=null;fast=false;enter(p)}else if(goalG){const g=goalG;goalG=null;fast=false;openGame(g.id)}else fast=false}
     else{const s=path.length>1?sp:sp*Math.min(1,.16+d/110);dvx=dx/d*s;dvy=dy/d*s}}
   const a=1-Math.exp(-dt*(path.length>1?7:10));vx+=(dvx-vx)*a;vy+=(dvy-vy)*a;
-  hx=Math.max(30,Math.min(W-30,hx+vx*dt));hy=Math.max(60,Math.min(H-20,hy+vy*dt));if(!busy){collide();if(!onLand(hx,hy,6)&&onLand(ox,oy,6)){if(onLand(hx,oy,6)){hy=oy;vy=0}else if(onLand(ox,hy,6)){hx=ox;vx=0}else{hx=ox;hy=oy;vx=vy=0}}}
+  hx=Math.max(30,Math.min(W-30,hx+vx*dt));hy=Math.max(60,Math.min(H-20,hy+vy*dt));if(!busy){const cx0=hx,cy0=hy;collide();SFX.kontak('jip',Math.hypot(hx-cx0,hy-cy0)>.6||!onLand(hx,hy,6),Math.hypot(vx,vy)/270);if(!onLand(hx,hy,6)&&onLand(ox,oy,6)){if(onLand(hx,oy,6)){hy=oy;vy=0}else if(onLand(ox,hy,6)){hx=ox;vx=0}else{hx=ox;hy=oy;vx=vy=0}}}
   const want=Math.hypot(dvx,dvy),moved=Math.hypot(hx-ox,hy-oy);
   if(path.length&&!busy&&want>60){if(moved<want*dt*.25){stuck+=dt;if(stuck>.5){stuck=0;if(path.length>1)path.shift();else{path=[];goal=null;goalG=null}}}else stuck=0}
   const spd=moved/Math.max(dt,.001),moving=spd>22;dist+=moved;
   if(Math.abs(vx)>24){const f=vx<0?-1:1;if(f!==facing){facing=f;hero.classList.toggle('left',f<0)}}
-  if(dist>(fast?100:54)){dist=0;S2.step()}
+  if(dist>(fast?66:42)){dist=0;SFX.ban()}
   hero.classList.toggle('walk',moving);hero.setAttribute('transform',`translate(${hx.toFixed(1)} ${hy.toFixed(1)})`);
   {let ref=null;for(const [el,y] of sprKids){if(y>hy){ref=el;break}}if(hero.nextSibling!==ref)spr.insertBefore(hero,ref)}
   let n=null;for(const p of P)if(Math.hypot(hx-p.x,hy-p.y-30)<62)n=p;
@@ -906,7 +912,7 @@ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;const [ix,iy]=kxy()
   else if(!cardOpen){const d=rtx-rcx;if(Math.abs(d)>1.5)dv=Math.sign(d)*RS*Math.min(1,.16+Math.abs(d)/110)}
   rv+=(dv-rv)*(1-Math.exp(-dt*10));rcx=Math.max(40,Math.min(Wr-40,rcx+rv*dt));
   if(!dv&&Math.abs(rv)<30&&robj&&Math.abs(rtx-rcx)<4){const o=robj;robj=null;useObj(o)}
-  const moving=Math.abs(rv)>20;rdist+=Math.abs(rv)*dt;if(rdist>60){rdist=0;S2.step(1)}
+  const moving=Math.abs(rv)>20;rdist+=Math.abs(rv)*dt;if(rdist>60){rdist=0;SFX.langkah(inside&&inside.w)}
   if(Math.abs(rv)>24){const f=rv<0?-1:1;if(f!==rface){rface=f;rchar.classList.toggle('left',f<0)}}
   rchar.classList.toggle('walk',moving);rchar.style.transform=`translate3d(${rcx}px,0,0)`;
   let n=null,bd=90;for(const o of [DOOR,...RO]){const d=Math.abs(o.x-rcx);if(d<bd){bd=d;n=o}}
@@ -937,7 +943,7 @@ async function enter(p){if(busy||inside)return;busy=true;path=[];goal=null;for(c
   const [x,y]=scr(p.x,p.y-23);await iris(x,y,false,620);
   showRoom(p);el.classList.remove('open');hero.classList.remove('gone');hx=p.x;hy=p.y+30;vx=vy=0;camera(-1);
   await wait(30);const r=rchar.getBoundingClientRect();S2.chime();await iris(r.left+r.width/2,r.top+r.height/2,true,800);busy=false}
-async function leave(next){if(!inside||busy)return;closeCard();busy=true;const p=inside;
+async function leave(next){if(!inside||busy)return;closeCard();busy=true;SFX.pintu();const p=inside;
   if(Math.abs(rcx-DOOR.x)>30){rtx=DOOR.x;robj=null;await wait(Math.min(1400,Math.abs(rcx-DOOR.x)*3.4))}
   const r=rchar.getBoundingClientRect();await iris(r.left+r.width/2,r.top+r.height/2,false,520);room.classList.remove('show');inside=null;muffle(false);
   try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
@@ -1060,6 +1066,7 @@ function closeMenu(){menu.hidden=true}
 document.getElementById('menuBtn').onclick=()=>{if(busy)return;closeCard();menu.hidden=false;menu.querySelector('button').focus()};
 document.getElementById('swapBtn').onclick=()=>{setG(G==='m'?'f':'m');S2.pick();closeMenu()};
 menu.onclick=e=>{if(e.target===menu)closeMenu()};
+document.getElementById('horn').onclick=()=>{resume();SFX.klakson()};
 document.getElementById('startBtn').onclick=()=>{resume();intro.hidden=true;S2.chime()};
 const h=location.hash.slice(1);if(h&&byId(h)){intro.hidden=true;const p=byId(h);hx=p.x;hy=p.y+30;camera(-1);showRoom(p);rcx=200;rtx=200}
 // ================= MINIMAP + TANDA ARAH =================
@@ -1578,6 +1585,124 @@ if(new URLSearchParams(location.search).has('admin'))(()=>{
   document.body.append(root);
   window.__adm={d,pick};
 })();
+
+// ================= EFEK SUARA: jip, permukaan, langkah, tabrakan =================
+// Semua disintesis dengan WebAudio. Pola keras-pelan mengikuti benturan, nada diacak sedikit, ada jeda antarbunyi.
+const SFX=(()=>{
+  const siap=()=>A.ctx&&A.fx&&A.ctx.state==='running';
+  const acak=(a,b)=>a+Math.random()*(b-a),jeda={};
+  const boleh=(k,ms)=>{const n=performance.now();if(n-(jeda[k]||0)<ms)return false;jeda[k]=n;return true};
+  const permukaan=()=>BR.some(b=>hx>b.x0&&hx<b.x1&&Math.abs(hy-b.y)<b.w)?'kayu':onRoad(hx,hy,34)?'batu':'rumput';
+  // rekaman asli (suara.js), dimuat setelah interaksi pertama. Kalau gagal dimuat, suara sintetis di bawah yang dipakai.
+  const rekam={},akhirIdx={};let muat=0;
+  function muatRekaman(){if(muat||!A.ctx)return;muat=1;const el=document.createElement('script');el.src='suara.js';
+    el.onload=()=>{for(const [k,l] of Object.entries(window.HJ_SUARA||{})){rekam[k]=[];for(const b of l){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      A.ctx.decodeAudioData(u.buffer,buf=>rekam[k].push(buf),()=>{})}}delete window.HJ_SUARA};
+    el.onerror=()=>{muat=0;el.remove()};document.head.appendChild(el)}
+  for(const e of ['pointerdown','keydown'])addEventListener(e,()=>setTimeout(muatRekaman),{capture:true});
+  function putar(k,vol,rate,tunda,lp){const l=rekam[k];if(!l||!l.length)return false;
+    let i=Math.floor(Math.random()*l.length);if(l.length>1&&i===akhirIdx[k])i=(i+1)%l.length;akhirIdx[k]=i;
+    const c=A.ctx,src=c.createBufferSource(),g=c.createGain();src.buffer=l[i];src.playbackRate.value=(rate||1)*acak(.93,1.07);g.gain.value=vol*acak(.88,1);
+    if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;src.connect(fl);fl.connect(g)}else src.connect(g);
+    g.connect(A.fxG);src.start(c.currentTime+(tunda||0));return true}
+  function mantul(o,jatuh){if(!siap()||!boleh('mantul',70))return;
+    const v=Math.min(1,(jatuh-2)/9);
+    if(o.column!==undefined)putar('mantul',.12+.4*v,1);
+    else if(o.flat===.2)putar('logam',.06+.2*v,.8,0,2200);
+    else if(o.flat)putar('huruf',.1+.3*v,.75,0,1500);
+    else putar('batu',.08+.25*v,1.1)}
+  function klakson(){if(!siap()||!boleh('klakson',650))return;const t=A.ctx.currentTime;
+    for(const d of [0,.21])for(const hz of [415,523]){const o=A.ctx.createOscillator(),fl=A.ctx.createBiquadFilter(),g=A.ctx.createGain();
+      o.type='square';o.frequency.value=hz;fl.type='lowpass';fl.frequency.value=1900;
+      g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.075,t+d+.015);g.gain.setValueAtTime(.075,t+d+.12);g.gain.exponentialRampToValueAtTime(.0001,t+d+.17);
+      o.connect(fl);fl.connect(g);g.connect(A.fxG);o.start(t+d);o.stop(t+d+.2)}}
+  function decit(){if(!siap()||!boleh('decit',1100))return;const t=A.ctx.currentTime;
+    burst(t,acak(1900,2300),7,.4,.5,'bandpass',0,.05);tone(t,acak(1050,1200),820,.34,.06,'triangle',.05)}
+  function ban(){if(!siap())return;const t=A.ctx.currentTime,p=permukaan();
+    if(p==='rumput')return; // ditangani lapisan desir yang menyambung, lihat mesin()
+    else if(p==='batu'){burst(t,acak(330,430),.9,.13,.3,'lowpass');burst(t,acak(1500,2100),2.5,.045,.38);burst(t+acak(.04,.08),acak(1200,1800),2.5,.04,.26);tone(t,acak(300,380),170,.05,.07,'triangle')}
+    else if(putar('kayu',.45,.72)){}
+    else{tone(t,acak(175,220),95,.13,.2,'triangle');burst(t,acak(900,1200),3,.06,.13);tone(t+.07,acak(150,190),85,.11,.14,'triangle')}}
+  function langkah(w){if(!siap())return;const t=A.ctx.currentTime,keras=w==='tiles'||w==='brick'||w==='studio';
+    if(putar(keras?'lantai':'kayu',keras?.38:.45))return;
+    if(keras){burst(t,acak(2100,2900),4,.045,.19);tone(t,acak(240,290),130,.07,.1,'triangle')}
+    else{tone(t,acak(150,190),78,.11,.24,'triangle');burst(t,acak(750,1050),2,.06,.15)}}
+  function pintu(){if(!siap())return;if(putar('buka',.6)){putar('tutup',.55,1,.95);return}const t=A.ctx.currentTime;burst(t,2400,6,.04,.22);tone(t,420,230,.07,.1,'square');S2.creak()}
+  const kena={jip:false,orang:false};
+  function kontak(siapa,nempel,laju){const dulu=kena[siapa];kena[siapa]=!!nempel;
+    if(!nempel||dulu||!siap()||!boleh(siapa,380))return;
+    const t=A.ctx.currentTime,v=Math.min(1,Math.max(.3,laju));
+    if(siapa==='jip'){if(putar('empuk',.75*v,.8)){putar('huruf',.3*v,.8,0,1400);return}tone(t,acak(110,135),48,.24,.42*v);burst(t,acak(380,520),.8,.16,.28*v,'lowpass');burst(t,acak(1700,2300),4,.07,.1*v)}
+    else{if(putar('duk',.4))return;tone(t,acak(130,155),70,.14,.2);burst(t,450,.9,.1,.12,'lowpass')}}
+  // Pipa logam yang satu ujungnya tertanam: f ∝ sqrt(m^4 + (a·B_n)^4), nada tinggi teredam jauh lebih cepat.
+  // Rumus dari Nathan Ho, "Exploring Modal Synthesis".
+  const MODE=(()=>{const r=[];for(const m of [1,2,3])for(const b of [.597,1.494,2.5])r.push(Math.sqrt(m**4+(1.6*b)**4));r.sort((a,b)=>a-b);return r.map(x=>x/r[0]).slice(0,7)})();
+  function dentang(t,f0,keras,redam){MODE.forEach((r,k)=>{const fr=f0*r*acak(.985,1.015);if(fr>6500)return;
+    const tau=1/(redam+9e-6*fr*fr);tone(t,fr,fr*.985,Math.min(.5,tau*6.5),keras/(1+k*.85),'sine',.002)})}
+  function tiang(t,v){
+    if(rekam.empuk&&rekam.empuk.length&&putar('logam',.28*v,.68,0,1700)){putar('empuk',.8*v,.72);putar('empuk',.3*v,.95,.28,900);return}
+    tone(t,acak(100,118),42,.22,.5*v,'sine',.003);               // hantaman berat
+    burst(t,480,.8,.14,.36*v,'lowpass');                         // bruk
+    dentang(t,acak(150,175),.07*v,60);                           // logamnya sedikit saja
+    burst(t+acak(.25,.32),380,.9,.12,.17*v,'lowpass')} // jatuh ke tanah
+  function koin(){if(!siap())return;const t=A.ctx.currentTime,n=acak(.99,1.015);
+    putar('koin',.4,1.05);
+    burst(t,5200,3,.025,.16);
+    tone(t,1975*n,1975*n,.13,.12,'sine',.002);tone(t,3950*n,3950*n,.07,.035,'sine',.002);
+    const u=t+.075;tone(u,2637*n,2637*n,.5,.15,'sine',.002);tone(u,5274*n,5274*n,.26,.04,'sine',.002);tone(u,7040*n,7040*n,.14,.02,'sine',.002);tone(u,2655*n,2655*n,.42,.05,'sine',.002)}
+  function benda(o,laju){if(!siap())return;
+    const v=Math.min(1,.35+laju/16),t=A.ctx.currentTime;
+    if(o.column!==undefined){if(!boleh('peti',130))return;            // peti kayu
+      if(putar('peti',.7*v)){putar('mantul',.28*v,.9,.1);return}
+      tone(t,acak(190,240),80,.16,.36*v,'triangle');burst(t,acak(800,1200),2,.1,.28*v);burst(t+acak(.07,.12),acak(600,900),2,.09,.17*v);burst(t+acak(.17,.25),acak(500,800),2,.08,.1*v)}
+    else if(o.flat===.2){if(!boleh('lampu',220))return;tiang(t,v)}   // tiang lampu
+    else if(o.flat){if(!boleh('huruf',150))return;                     // huruf HIMAJEN
+      if(putar('huruf',.8*v,.8))return;
+      tone(t,acak(130,165),55,.3,.45*v);burst(t,acak(600,900),1.2,.16,.26*v,'lowpass');tone(t+.11,acak(100,120),50,.2,.2*v)}
+    else{if(!boleh('batu',90))return;                                  // batu kecil
+      if(putar('batu',.5*v,1.1))return;
+      burst(t,acak(1500,2300),6,.06,.24*v);tone(t,acak(700,950),300,.07,.12*v,'triangle');burst(t+acak(.08,.14),acak(1800,2600),6,.045,.11*v)}}
+  // mesin jip: nadanya naik mengikuti kecepatan, hilang saat di ruangan / main game / tab tidak aktif
+  let m=null,r=null,om=null,gas=0,arah=null,air=0,cekAir=0,nanti=0,laju=0,px=null,py=null,dulu=performance.now();
+  const jam=()=>{const q=new URLSearchParams(location.search).get('jam');return q!==null&&q!==''&&+q>=0&&+q<24?+q:new Date().getHours()};
+  function suasana(n,luar){const c=A.ctx,t=c.currentTime;
+    if(!om){const len=c.sampleRate*4,buf=c.createBuffer(1,len,c.sampleRate),x=buf.getChannelData(0);let z=0;for(let i=0;i<len;i++){z=.96*z+.04*(Math.random()*2-1);x[i]=z*2.2}
+      const src=c.createBufferSource(),lp=c.createBiquadFilter(),sw=c.createGain(),g=c.createGain(),lfo=c.createOscillator(),amp=c.createGain();
+      src.buffer=buf;src.loop=true;lp.type='lowpass';lp.frequency.value=720;sw.gain.value=.6;g.gain.value=0;lfo.frequency.value=.13;amp.gain.value=.4;
+      lfo.connect(amp);amp.connect(sw.gain);src.connect(lp);lp.connect(sw);sw.connect(g);g.connect(A.fxG);src.start();lfo.start();om={g}}
+    if(n>cekAir){cekAir=n+300;let k=0;for(let i=0;i<16;i++){const q=i*Math.PI/8;if(!onLand(hx+Math.cos(q)*270,hy+Math.sin(q)*270,0))k++}air=k/16}
+    om.g.gain.setTargetAtTime(luar?.025+air*.17:0,t,.5);
+    if(!luar||n<nanti||!siap())return;
+    const h=jam();
+    if(h>=6&&h<19){nanti=n+acak(2200,6500);const f=acak(2700,3900),b=2+Math.floor(Math.random()*4);
+      for(let i=0;i<b;i++)tone(t+i*acak(.11,.17),f*acak(.92,1.08),f*acak(1.15,1.4),acak(.07,.12),.028,'sine',.015)}
+    else{nanti=n+acak(900,2200);const f=acak(4200,4700);
+      for(let i=0;i<4;i++)tone(t+i*.055,f,f*.99,.04,.014,'sine',.008)}}
+  function mesin(){requestAnimationFrame(mesin);
+    const n=performance.now(),dt=Math.min(.1,Math.max(.001,(n-dulu)/1000));dulu=n;
+    const gx=px===null?0:hx-px,gy=px===null?0:hy-py;let s=Math.hypot(gx,gy)/dt;px=hx;py=hy;if(s>1200)s=0;
+    if(s>190){const a=Math.atan2(gy,gx);if(arah===null)arah=a;const b=Math.atan2(Math.sin(a-arah),Math.cos(a-arah));
+      if(Math.abs(b)>.85&&intro.hidden&&!inside&&!gameOpen&&!busy&&permukaan()!=='rumput')decit();
+      arah+=b*(1-Math.exp(-dt*7))}else arah=null;
+    const lalu=laju;laju+=(Math.min(1,s/300)-laju)*(1-Math.exp(-dt*(s/300>laju?6:3)));
+    gas+=(Math.max(-1,Math.min(1,(laju-lalu)/dt*.55))-gas)*(1-Math.exp(-dt*9));
+    if(!A.ctx)return;const c=A.ctx;
+    if(!m){const a=c.createOscillator(),b=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+      a.type='sawtooth';b.type='triangle';f.type='lowpass';f.Q.value=2;g.gain.value=0;
+      a.connect(f);b.connect(f);f.connect(g);g.connect(A.fxG);a.start();b.start();m={a,b,f,g};
+      const len=c.sampleRate*3,buf=c.createBuffer(1,len,c.sampleRate),dt0=buf.getChannelData(0);let z=0;for(let i=0;i<len;i++){z=.82*z+.18*(Math.random()*2-1);dt0[i]=z}
+      const src=c.createBufferSource(),hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),rg=c.createGain();src.buffer=buf;src.loop=true;
+      hp.type='highpass';hp.frequency.value=380;lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.3;rg.gain.value=0;
+      src.connect(hp);hp.connect(lp);lp.connect(rg);rg.connect(A.fxG);src.start();r={lp,g:rg}}
+    const hidup=A.fx&&!document.hidden&&intro.hidden&&!inside&&!gameOpen&&!busy&&menu.hidden,t=c.currentTime;
+    m.a.frequency.setTargetAtTime(46+laju*62+gas*16,t,.08);m.b.frequency.setTargetAtTime(69+laju*95+gas*24,t,.08);
+    m.f.frequency.setTargetAtTime(Math.max(180,230+laju*620+gas*520),t,.1);
+    m.g.gain.setTargetAtTime(hidup?Math.max(.009,.014+laju*.046+gas*.026)*(permukaan()==='rumput'?.45:1):0,t,hidup?.15:.06);
+    suasana(n,hidup);
+    const diRumput=hidup&&laju>.04&&permukaan()==='rumput';
+    r.lp.frequency.setTargetAtTime(650+laju*350,t,.25);r.g.gain.setTargetAtTime(diRumput?laju*.055:0,t,diRumput?.22:.16)}
+  mesin();
+  return {ban,langkah,pintu,kontak,benda,koin,mantul,klakson,decit,permukaan,rekam,info:()=>({air,gas,laju})}})();
 
 // ================= DUNIA 3D (suasana senja) =================
 // Hanya mengganti tampilan peta. Gerak, tabrakan, ruangan, dan mini game tetap memakai kode di atas.
@@ -2210,13 +2335,14 @@ function roomFrame(dt){
   if(!cardOpen&&!busy&&mag>.05){dx=ix/Math.max(1,mag);dz=iy/Math.max(1,mag);roomGoal=null;roomUse=null}
   else if(roomGoal&&!cardOpen){const tx=roomGoal.x-px3,tz=roomGoal.z-pz3,d=Math.hypot(tx,tz);
     if(d>.12){dx=tx/d*Math.min(1,.25+d);dz=tz/d*Math.min(1,.25+d)}else{roomGoal=null;if(roomUse&&!busy){const u=roomUse;roomUse=null;useObj(u.o)}}}
-  const ox=px3,oz=pz3,speed=5.4;
+  const ox=px3,oz=pz3,speed=5.4,inX=px3+dx*speed*dt,inZ=pz3+dz*speed*dt;
   px3=THREE.MathUtils.clamp(px3+dx*speed*dt,-roomW/2+.6,roomW/2-.6);pz3=THREE.MathUtils.clamp(pz3+dz*speed*dt,BACK+.9,FRONT);
   for(const it of items)if(it.solid){const sx=px3-it.solid.x,sz=pz3-it.solid.z,d=Math.hypot(sx,sz);if(d<it.solid.r+.35&&d>.001){px3=it.solid.x+sx/d*(it.solid.r+.35);pz3=it.solid.z+sz/d*(it.solid.r+.35)}}
   npcFrame(dt);
+  SFX.kontak('orang',(dx||dz)&&Math.hypot(inX-px3,inZ-pz3)>speed*dt*.35,.7);
   const moved=Math.hypot(px3-ox,pz3-oz),walking=moved/dt>.6;
   if(walking){const want=Math.atan2(px3-ox,pz3-oz),diff=Math.atan2(Math.sin(want-face),Math.cos(want-face));face+=diff*(1-Math.exp(-dt*14));
-    stride+=moved*4.2;stepDist+=moved;if(stepDist>1.5){stepDist=0;S2.step(1)}}
+    stride+=moved*4.2;stepDist+=moved;if(stepDist>1.25){stepDist=0;SFX.langkah(inside&&inside.w)}}
   else{face+=(0-face)*(1-Math.exp(-dt*4))*(Math.abs(face)<1.7?1:0);stride=0}
   const sw=walking?Math.sin(stride)*.75:0;legs[0].rotation.x=sw;legs[1].rotation.x=-sw;arms[0].rotation.x=-sw*.8;arms[1].rotation.x=sw*.8;
   torso.position.y=walking?Math.abs(Math.cos(stride))*.08:Math.sin(clock*2)*.02;
@@ -2313,7 +2439,7 @@ if(MUSMA.mode){const thanks=MUSMA.mode==='makasih',dec=new THREE.Group();scene.a
  const spin=()=>{requestAnimationFrame(spin);const t=performance.now()*.001;
   for(const c of coins){if(!c.g.visible)continue;c.g.rotation.y=t*2+c.i;c.g.position.y=1.15+Math.sin(t*2.4+c.i)*.18;
    if(!inside&&!gameOpen&&intro.hidden&&Math.hypot(hx-c.x,hy-c.y)<48){c.g.visible=false;got.add(c.i);try{localStorage.setItem(KEY,JSON.stringify([...got]))}catch(_){}
-    const all=got.size>=coins.length;ui();(all?S2.win:S2.pick)();
+    const all=got.size>=coins.length;ui();SFX.koin();if(all)S2.win();
     toast.textContent=all?'Semua koin terkumpul! Jip emas kebuka':'+1 koin ('+got.size+'/'+coins.length+')';toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),all?4200:1500)}}};
  spin();}
 
@@ -2396,7 +2522,7 @@ function frame(now){requestAnimationFrame(frame);
   const vx3=moved<3?mx/dt:0,vz3=moved<3?mz/dt:0;
   for(const o of props){const p=o.m.position;
     const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),min=o.r+.95;
-    if(d<min&&p.y<1.9&&speed>1&&car.visible){const nx=dx/(d||1),nz=dz/(d||1);
+    if(d<min&&p.y<1.9&&speed>1&&car.visible){SFX.benda(o,Math.hypot(vx3,vz3));const nx=dx/(d||1),nz=dz/(d||1);
       o.v.set(vx3*.7+nx*4+(Math.random()-.5)*2,2.5+Math.random()*3,vz3*.7+nz*4+(Math.random()-.5)*2);
       o.w.set((Math.random()-.5)*10,(Math.random()-.5)*10,(Math.random()-.5)*10);o.live=true;
       p.x=cx+nx*min;p.z=cz+nz*min;
@@ -2404,7 +2530,7 @@ function frame(now){requestAnimationFrame(frame);
     if(!o.live)continue;
     o.v.y-=18*dt;p.addScaledVector(o.v,dt);
     o.m.rotation.x+=o.w.x*dt;o.m.rotation.y+=o.w.y*dt;o.m.rotation.z+=o.w.z*dt;
-    if(p.y<o.rest){p.y=o.rest;o.v.y=Math.abs(o.v.y)>2?-o.v.y*.35:0;const f=Math.exp(-dt*3);o.v.x*=f;o.v.z*=f;o.w.multiplyScalar(f);
+    if(p.y<o.rest){if(o.v.y<-2.5)SFX.mantul(o,-o.v.y);p.y=o.rest;o.v.y=Math.abs(o.v.y)>2?-o.v.y*.35:0;const f=Math.exp(-dt*3);o.v.x*=f;o.v.z*=f;o.w.multiplyScalar(f);
       if(o.v.lengthSq()<.05){o.live=false;o.v.set(0,0,0);if(o.flat){o.m.rotation.set(-Math.PI/2,0,o.m.rotation.z);p.y=o.flat}}}
     p.x=THREE.MathUtils.clamp(p.x,-GW/2+1,GW/2-1);p.z=THREE.MathUtils.clamp(p.z,midZ-GH/2+1,midZ+GH/2-1)}
 
