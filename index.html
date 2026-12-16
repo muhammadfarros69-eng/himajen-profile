@@ -2299,6 +2299,7 @@ if(MUSMA.mode){const thanks=MUSMA.mode==='makasih',dec=new THREE.Group();scene.a
  const coins=pts.map(([x,y],i)=>{const g=new THREE.Group(),m=new THREE.Mesh(geo,[side,top,top]);m.rotation.x=Math.PI/2;g.add(m);halo(0,0,0,2.4,'#ffc94a',.5,g);g.position.set(X(x),1.15,Z(y));g.visible=!got.has(i);scene.add(g);return {g,x,y,i}});
  const css=document.createElement('style');
  css.textContent=`#mm .koin{margin-top:6px;text-align:center;font:700 12px Nunito,sans-serif;color:#ffd866}
+#mm .koin button[hidden]{display:none!important}
 #mm .koin button{display:block;width:100%;margin-top:5px;min-height:36px;border-radius:10px;border:2px solid #fff0b8;background:#ffd35a;color:#2a1606;font:700 13px Fredoka,sans-serif;cursor:pointer}
 #kt{position:fixed;z-index:30;left:50%;top:22%;translate:-50% 0;padding:10px 18px;border-radius:999px;background:#ffd35a;color:#2a1606;border:2px solid #7a4300;font:700 17px Fredoka,sans-serif;text-align:center;width:max-content;max-width:calc(100vw - 24px);pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
 #kt.on{opacity:1;transform:none}`;
