@@ -511,7 +511,7 @@ bph:[['laptop','Meja rapat','Pengurus harian',people(BPH_LIST)],
 proker:[['spot','Lampu sorot','Semua kegiatan',`<p>Kabinet Triasih Aksata menjalankan 37 program kerja. Inilah yang sudah naik panggung:</p><ul class="kg">${K.map(keg).join('')}</ul>`],
  ['frames','Dinding galeri','Galeri foto',galImg(['kajeks','cup','recharger','safari2','mataf','kapi','firstmeet','teknis','pab','studi','awards','pengabdian'])+`<h3>Arsip Kabinet Abhinaya Dharmakarsa (2024/2025)</h3><ul class="kg">${ARSIP.map(keg).join('')}</ul>`],
  ['trophy','Piala','Prestasi & lomba',`<ul class="kg">${K.filter(k=>/Competition|Cup/.test(k.t)).map(keg).join('')}</ul>`],
- ['calendar','Kalender','Agenda',`<h3>Berikutnya</h3><p class="lead"><b>MUSMA HIMAJEN, 18–19 Desember 2026.</b></p><h3>Juga pernah digelar</h3>${chips(['Studi Banding ke HIMA MKS UIN Sunan Kalijaga','Pengabdian digitalisasi marketing','Donor Darah','Visit Company'])}`]],
+ ['calendar','Kalender','Agenda',`<h3>Berikutnya</h3><p class="lead"><b>MUSMA HIMAJEN, Rabu, 23 Desember 2026.</b></p><h3>Juga pernah digelar</h3>${chips(['Studi Banding ke HIMA MKS UIN Sunan Kalijaga','Pengabdian digitalisasi marketing','Donor Darah','Visit Company'])}`]],
 kontak:[['mail','Kotak pos','Email',`<p>Kirim surat elektronik ke HIMAJEN:</p><div class="lnk"><button id="mail">umchimajen@gmail.com <span id="mailT">salin</span></button></div>`],
  ['board','Papan alamat','Alamat',`<p class="lead">Jurusan Manajemen, Fakultas Ekonomi dan Bisnis, Universitas Muhammadiyah Cirebon.</p>`],
  ['laptop','Komputer','Media sosial',`<div class="lnk"><a href="https://www.instagram.com/himajen_umc/" target="_blank" rel="noopener">Instagram <span>@himajen_umc</span></a><a href="https://www.tiktok.com/@himajen_umc" target="_blank" rel="noopener">TikTok <span>@himajen_umc</span></a><a href="https://www.youtube.com/results?search_query=Official+HIMAJEN+UMC" target="_blank" rel="noopener">YouTube <span>Official HIMAJEN UMC</span></a></div>`],
@@ -521,7 +521,7 @@ OB.museum=[
  ['book','Awal cerita','2017',`<p class="lead">HIMAJEN didirikan 17 Agustus 2017 di Auditorium Lt. 2 Kampus 1 UMC.</p><p>Sebulan kemudian Instagram @himajen_umc mulai aktif dan digelar Pengukuhan Anggota Baru 2017/2018.</p>`],
  ['frames','Abhinaya Dharmakarsa','Kabinet 2024/2025',`<p class="lead">Kabinet periode 2024/2025, ditutup dengan MUSMA 20 Desember 2025.</p><ul class="kg">${ARSIP.map(keg).join('')}</ul>`],
  ['flag','Triasih Aksata','Kabinet 2025/2026',`<p class="lead"><b>Triasih Aksata</b>: “harapan yang tidak pernah putus”.</p><p>Diluncurkan 15 Januari 2026, dipimpin M. Raka Hifzan sebagai Ketua Umum dan Eva Marsella sebagai Wakil Ketua Umum. 6 divisi, 37 program kerja.</p><p>Tagline: <b>Satu Asa, Satu Arah, Satu Tujuan</b>.</p>`],
- ['board','Jejak kabinet','2024 sampai sekarang',`<ul class="tl"><li><time>2024/2025</time><span>Kabinet Abhinaya Dharmakarsa</span></li><li><time>Nov 2025</time><span>Pengembangan Skill Public Speaking</span></li><li><time>20 Des 2025</time><span>MUSMA periode 2024/2025 di Aula Lt. 3 Kampus 1 UMC</span></li><li><time>Jan 2026</time><span>Launching Kabinet Triasih Aksata dan Pelantikan Akbar Ormawa</span></li><li><time>18–19 Des 2026</time><span>MUSMA periode 2025/2026</span></li></ul>`]];
+ ['board','Jejak kabinet','2024 sampai sekarang',`<ul class="tl"><li><time>2024/2025</time><span>Kabinet Abhinaya Dharmakarsa</span></li><li><time>Nov 2025</time><span>Pengembangan Skill Public Speaking</span></li><li><time>20 Des 2025</time><span>MUSMA periode 2024/2025 di Aula Lt. 3 Kampus 1 UMC</span></li><li><time>Jan 2026</time><span>Launching Kabinet Triasih Aksata dan Pelantikan Akbar Ormawa</span></li><li><time>23 Des 2026</time><span>MUSMA periode 2025/2026</span></li></ul>`]];
 ADMIN.arr(ADMIN.raw.kabinet).forEach(k=>{if(!k)return;const t=ADMIN.t,f=ADMIN.img(k.f);if(!t(k.nama))return;
   OB.museum.splice(OB.museum.length-1,0,['frames',t(k.nama),'Kabinet '+t(k.periode),`<p class="lead">${t(k.cerita)||'Kabinet periode '+t(k.periode)+'.'}</p>${f?`<div class="gal wide"><div><img src="${f}" alt="Foto kabinet ${t(k.nama)}"></div></div>`:''}`])});
 if(ADMIN.raw.div||ADMIN.raw.bph){const d=P.filter(p=>p.div),np=d.reduce((n,p)=>n+1+p.ang.length,0),na=d.reduce((n,p)=>n+p.agt.length,0),
@@ -1375,11 +1375,11 @@ body.touch div[style*="z-index: 55"]{white-space:normal!important}
 })();
 
 // ================= MODE MUSMA =================
-// untuk coba-coba: tambahkan ?tgl=2026-12-18 (MUSMA) atau ?tgl=2026-12-20 (terima kasih) di alamat web
+// untuk coba-coba: tambahkan ?tgl=2026-12-23 (MUSMA) atau ?tgl=2026-12-24 (terima kasih) di alamat web
 const MUSMA=(()=>{
   let now=new Date();const q=new URLSearchParams(location.search).get('tgl');
   if(q&&/^\d{4}-\d\d-\d\d$/.test(q)){const d=new Date(q+'T12:00');if(!isNaN(d))now=d}
-  const mode=now>=new Date(2026,11,18)&&now<new Date(2026,11,20)?'musma':now>=new Date(2026,11,20)&&now<new Date(2027,1,1)?'makasih':null;
+  const mode=now>=new Date(2026,11,23)&&now<new Date(2026,11,24)?'musma':now>=new Date(2026,11,24)&&now<new Date(2027,1,1)?'makasih':null;
   if(mode==='makasih'){
     const css=document.createElement('style');
     css.textContent=`#tkBtn{position:fixed;z-index:20;left:12px;top:68px;display:none;min-height:44px;padding:0 16px;border-radius:14px;border:2px solid #fff0b8;background:#ffd35a;color:#2a1606;font:700 15px Fredoka,sans-serif;box-shadow:0 4px 0 #a8641c,0 0 22px rgb(255 190 70/.5);cursor:pointer}
@@ -2403,7 +2403,7 @@ if(MUSMA.mode){const thanks=MUSMA.mode==='makasih',dec=new THREE.Group();scene.a
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const draw=()=>{const q=c.getContext('2d');q.fillStyle=thanks?'#3b1f6e':'#14532d';q.fillRect(0,0,1024,320);q.strokeStyle='#ffd35a';q.lineWidth=16;q.strokeRect(14,14,996,292);
     q.textAlign='center';q.textBaseline='middle';q.fillStyle='#ffd866';q.font='700 '+(thanks?104:150)+'px Fredoka, sans-serif';q.fillText(thanks?'TERIMA KASIH':'MUSMA',512,thanks?115:125,960);
-    q.fillStyle='#ffffff';q.font='600 '+(thanks?92:66)+'px Fredoka, sans-serif';q.fillText(thanks?'Triasih Aksata':'HIMAJEN  ·  18–19 Desember 2026',512,thanks?226:246,960);tex.needsUpdate=true};
+    q.fillStyle='#ffffff';q.font='600 '+(thanks?92:66)+'px Fredoka, sans-serif';q.fillText(thanks?'Triasih Aksata':'HIMAJEN  ·  23 Desember 2026',512,thanks?226:246,960);tex.needsUpdate=true};
   draw();document.fonts.ready.then(draw);document.fonts.load('700 100px Fredoka').then(draw);
   const zB=-4.6,sp=new THREE.Mesh(new THREE.PlaneGeometry(7.6,2.375),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false,fog:false}));
   sp.position.set(0,4.55,zB);sp.rotation.x=-.25;dec.add(sp);
@@ -2592,12 +2592,12 @@ body.touch:has(#mm.on:not(.min)) #horn{display:none!important}
 @media(prefers-reduced-motion:reduce){#agenda,#agenda.on{transition:none}#agenda *{animation:none!important}}
 </style>
 <div id="agenda" role="status"><div class="sw"><div class="fl">
-  <small>AGENDA BERIKUTNYA</small><b>MUSMA</b><span>18–19 Desember 2026</span><i></i>
+  <small>AGENDA BERIKUTNYA</small><b>MUSMA</b><span>Rabu, 23 Desember 2026</span><i></i>
 </div></div></div>
 <script>
 (()=>{
   const el=document.getElementById('agenda'),tag=el.querySelector('i');
-  let mulai=new Date(2026,11,18),selesai=new Date(2026,11,20);
+  let mulai=new Date(2026,11,23),selesai=new Date(2026,11,24);
   try{const g=JSON.parse(document.getElementById('data-admin').textContent).agenda,re=/^\d{4}-\d\d-\d\d$/;
     if(g&&g.judul&&re.test(g.mulai)){mulai=new Date(g.mulai+'T00:00');selesai=new Date((re.test(g.selesai)?g.selesai:g.mulai)+'T00:00');selesai.setDate(selesai.getDate()+1);
       const fmt=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),akhir=new Date(selesai-1);
